@@ -1,0 +1,45 @@
+// App.js
+import React, { useEffect, useState } from "react";
+import { getData, listenData } from "./firestoreService";
+
+function App() {
+  const [usersOnce, setUsersOnce] = useState([]);  // Lecture ponctuelle
+  const [usersLive, setUsersLive] = useState([]);  // Temps réel
+
+  useEffect(() => {
+    // Lecture ponctuelle
+    getData("users").then((data) => {
+      setUsersOnce(data);
+    });
+
+    // Écoute en temps réel
+    const unsubscribe = listenData("users", (data) => {
+      setUsersLive(data);
+    });
+
+    // On arrête l'écoute au démontage du composant
+    return () => unsubscribe();
+  }, []);
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>🔥 Firestore React Exemple</h1>
+
+      <h2>Lecture ponctuelle</h2>
+      <ul>
+        {usersOnce.map(user => (
+          <li key={user.id}>{user.name} — {user.email}</li>
+        ))}
+      </ul>
+
+      <h2>Temps réel</h2>
+      <ul>
+        {usersLive.map(user => (
+          <li key={user.id}>{user.name} — {user.email}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
